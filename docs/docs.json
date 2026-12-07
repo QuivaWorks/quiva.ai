@@ -39,6 +39,7 @@
               "spaces/task-actions",
               "spaces/records",
               "spaces/file-management",
+              "spaces/public-files",
               "spaces/scheduling",
               "spaces/escalations",
               "spaces/client-portal",

@@ -2471,6 +2471,79 @@
             "description": "Tags the data did not answer. A send refuses on them."
           }
         }
+      },
+      "PublicFile": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "product-sheet.pdf"
+          },
+          "size": {
+            "type": "integer",
+            "description": "Bytes",
+            "example": 247399
+          },
+          "content_type": {
+            "type": "string",
+            "example": "application/pdf"
+          },
+          "source_key": {
+            "type": "string",
+            "description": "The workspace file it was published from",
+            "example": "spaces.SALES.brochures.product-sheet.pdf"
+          },
+          "published_by": {
+            "type": "string"
+          },
+          "published_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "example": "https://api.quiva.ai/public/1234567890/product-sheet.pdf"
+          },
+          "path": {
+            "type": "string",
+            "example": "/public/1234567890/product-sheet.pdf"
+          }
+        }
+      },
+      "PublishPublicFileRequest": {
+        "type": "object",
+        "required": [
+          "key",
+          "name"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "A file in the account's workspace, under `spaces.`",
+            "example": "spaces.SALES.brochures.product-sheet.pdf"
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9_-]{1,80}\\.(pdf|png|jpg|jpeg|gif|webp)$",
+            "description": "The last part of the public link. Lowercase letters, numbers, `-` and `_`, then one of the allowed extensions.",
+            "example": "product-sheet.pdf"
+          }
+        }
+      },
+      "UnpublishPublicFileRequest": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9_-]{1,80}\\.(pdf|png|jpg|jpeg|gif|webp)$",
+            "description": "The last part of the public link. Lowercase letters, numbers, `-` and `_`, then one of the allowed extensions.",
+            "example": "product-sheet.pdf"
+          }
+        }
       }
     }
   },
@@ -2550,6 +2623,10 @@
     {
       "name": "Document Branding",
       "description": "Account theme and logo used on generated documents"
+    },
+    {
+      "name": "Public Files",
+      "description": "Publish workspace files to stable links anyone can open without signing in"
     }
   ],
   "paths": {
@@ -13414,6 +13491,177 @@
           },
           "401": {
             "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/accounts/public-file": {
+      "post": {
+        "x-resource-type": "service",
+        "tags": [
+          "Public Files"
+        ],
+        "summary": "Publish a public file",
+        "operationId": "publishPublicFile",
+        "description": "Copies a workspace file to `/public/<account_id>/<name>`, a link anyone can open without signing in. Publishing an existing name replaces the file at the same link. Root and admin only.\n\nPDF, PNG, JPG/JPEG, GIF and WebP up to 20 MB; 200 files or 500 MB per account. The file's actual type must match the name's extension. A refused republish leaves the live file unchanged.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishPublicFileRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Published",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PublicFile"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid name or key, wrong file type, file too large, or over the account's limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or not root or admin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "x-resource-type": "service",
+        "tags": [
+          "Public Files"
+        ],
+        "summary": "Unpublish a public file",
+        "operationId": "unpublishPublicFile",
+        "description": "Takes the file down from its public link at once. The workspace file is kept. Unpublishing a name that isn't published also succeeds. Root and admin only.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnpublishPublicFileRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Unpublished",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PublicFile"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid name",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or not root or admin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/accounts/public-files": {
+      "get": {
+        "x-resource-type": "service",
+        "tags": [
+          "Public Files"
+        ],
+        "summary": "List public files",
+        "operationId": "listPublicFiles",
+        "description": "Every file the account has published. Root and admin only.",
+        "responses": {
+          "200": {
+            "description": "The account's public files",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "files": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/PublicFile"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or not root or admin",
             "content": {
               "application/json": {
                 "schema": {
