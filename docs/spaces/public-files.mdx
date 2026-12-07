@@ -1,0 +1,104 @@
+---
+title: "Public Files"
+description: "Publish a file from a Space to a stable link anyone can open without signing in"
+icon: "globe"
+---
+
+# Public Files
+
+Some files are meant for anyone to read: a product sheet, a terms document, a brochure, a logo.
+**Public files** gives one of those a stable link that opens without signing in, so you can put
+it in a form, an email template or your website.
+
+- The link stays the same when you publish a newer version under the same name.
+- Unpublishing takes the file down straight away. The file itself stays in your Space.
+- Only **root** and **admin** users can publish or unpublish.
+
+<Warning>
+Anyone with the link can open a published file, and links are easy to guess. Never publish
+anything private, personal or internal.
+</Warning>
+
+## Publish a file
+
+<Steps>
+  <Step title="Find the file">
+    Open the Space's **Files & Folders** panel and go to the file.
+  </Step>
+  <Step title="Choose Publish public link">
+    Open the file's context menu and choose **Publish public link**. The option appears on PDFs and
+    images (PNG, JPG, GIF and WebP) up to 20 MB.
+  </Step>
+  <Step title="Name the link">
+    The name becomes the end of the link, so it's filled in from the file name. Edit it if you want something
+    clearer, using lowercase letters, numbers, `-` and `_`, then choose **Publish**.
+  </Step>
+  <Step title="Copy the link">
+    The dialog shows the public link. Copy it into your form, template or page.
+  </Step>
+</Steps>
+
+Links look like this:
+
+```
+https://api.quiva.ai/public/<your account id>/<name>
+```
+
+Once a file is published, its context menu offers **Copy public link** and **Unpublish** instead
+of **Publish public link**.
+
+## Replace a published file
+
+Publish the new file under the **same name**. The link keeps working and serves the new version
+from the next time someone opens it.
+
+The new file must be the same type as the name says: a `.pdf` name takes a PDF. If the file
+doesn't match, publishing is refused and the old version stays live.
+
+## See everything you've published
+
+**Account → Public files** (`?tab=public_files`) lists every file the account has published,
+with its size and when it was published. Each row has **Copy link**, **Open** and
+**Unpublish**.
+
+## Unpublish
+
+Choose **Unpublish** from the file's context menu or from **Account → Public files**, then
+confirm. Anyone who opens the link afterwards gets "not found". The file stays in your Space,
+and you can publish it again later.
+
+Closing an account deletes all of its public files.
+
+## Limits
+
+| | |
+|---|---|
+| File types | PDF, PNG, JPG/JPEG, GIF, WebP |
+| Size per file | 20 MB |
+| Per account | 200 files or 500 MB in total |
+| Names | 1–80 lowercase letters, numbers, `-` or `_`, plus the extension |
+
+Browsers show published files instead of downloading them. Files are checked again
+each time they're opened, so a replacement or an unpublish shows straight away rather than
+after a cache expires.
+
+## Using the API
+
+The same actions are available to root and admin users on the
+[Accounts API](/api-reference/endpoint/accounts/openapi.json):
+
+- `POST /accounts/public-file` with `{"key": "<workspace file key>", "name": "<name>"}` publishes
+  and returns the link.
+- `DELETE /accounts/public-file` with `{"name": "<name>"}` unpublishes.
+- `GET /accounts/public-files` lists the account's published files.
+
+## Where to go next
+
+<CardGroup cols={2}>
+  <Card title="File Management" icon="folder-tree" href="/spaces/file-management">
+    Folders, uploads, sharing and approvals in a Space's Files & Folders panel.
+  </Card>
+  <Card title="Account Settings" icon="gear" href="/essentials/account/account-settings">
+    Everything that applies to the whole account.
+  </Card>
+</CardGroup>
